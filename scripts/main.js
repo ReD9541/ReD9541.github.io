@@ -1,6 +1,7 @@
 const userName = 'ReD9541';
 const projectContainer = document.getElementById('project-cards');
 const filterSelect = document.getElementById('filter-language');
+const projectCount = document.getElementById('project-count');
 let allProjects = [];
 
 // Map languages to FontAwesome icons
@@ -68,28 +69,26 @@ function createBadge(lang) {
 // Create project card with front (info) and back (README)
 function createProjectCard(project, readmeHTML) {
   return `
-    <div class="col-md-6 col-lg-4 fade-in">
-      <div class="project-card" tabindex="0" aria-label="Project ${project.name}">
-        <div class="project-card-inner">
-          <div class="project-card-front">
-            <h5 class="project-title">
-              ${createBadge(project.language)} 
-              ${project.name}
-            </h5>
+    <article class="project-card" tabindex="0" aria-label="Project ${project.name}">
+      <div class="project-card-inner">
+        <div class="project-card-front">
+          <div>
+            ${createBadge(project.language)}
+            <h3 class="project-title">${project.name}</h3>
             <p class="project-desc">${project.description || 'No description available.'}</p>
-            <a href="${project.html_url}" target="_blank" rel="noopener noreferrer" class="btn btn-success btn-sm btn-repo mt-3" aria-label="View ${project.name} on GitHub">View Repo</a>
-            <div class="project-stats mt-3">
-              <span>⭐ ${project.stargazers_count}</span>
-              <span>🍴 ${project.forks_count}</span>
-            </div>
           </div>
-          <div class="project-card-back">
-            <h5 class="project-title">${project.name} README</h5>
-            <div class="readme-content">${readmeHTML}</div>
+          <a href="${project.html_url}" target="_blank" rel="noopener noreferrer" class="btn-repo" aria-label="View ${project.name} on GitHub">View repository <i class="fas fa-arrow-up-right-from-square"></i></a>
+          <div class="project-stats">
+            <span><i class="fas fa-star"></i> ${project.stargazers_count}</span>
+            <span><i class="fas fa-code-branch"></i> ${project.forks_count}</span>
           </div>
         </div>
+        <div class="project-card-back">
+          <h3 class="project-title">${project.name} README</h3>
+          <div class="readme-content">${readmeHTML}</div>
+        </div>
       </div>
-    </div>
+    </article>
   `;
 }
 
@@ -102,6 +101,12 @@ function filterProjects(projects, lang) {
 // Render project cards
 async function renderProjects(projects) {
   projectContainer.innerHTML = '';
+  projectCount.textContent = String(projects.length).padStart(2, '0');
+
+  if (!projects.length) {
+    projectContainer.innerHTML = '<p class="empty-state">No projects found for this language.</p>';
+    return;
+  }
 
   for (const project of projects) {
     const readmeHTML = await fetchReadme(userName, project.name);
@@ -129,7 +134,7 @@ async function loadProjects() {
     updateLanguageFilter(allProjects);
     await renderProjects(allProjects);
   } catch (e) {
-    projectContainer.innerHTML = `<p class="text-danger text-center">Error loading projects: ${e.message}</p>`;
+    projectContainer.innerHTML = `<p class="error-state">Error loading projects: ${e.message}</p>`;
   }
 }
 

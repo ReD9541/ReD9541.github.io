@@ -8,10 +8,9 @@
   <meta name="description" content="Portfolio of Ritesh Dhungel – Showcasing GitHub projects, development work, and blogs." />
   <title>Ritesh Dhungel | GitHub Projects</title>
 
-  <!-- Bootstrap CSS -->
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet" />
-
-  <!-- Font Awesome for icons -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
   <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet" />
 
   <!-- Custom Styles -->
@@ -28,27 +27,43 @@
   <!-- Header (loaded via JS) -->
   <div id="header-placeholder"></div>
 
-  <!-- Hero Section -->
-  <section class="bg-dark text-white text-center py-5">
-    <div class="container">
-      <h1 class="display-4 fw-bold">Welcome to My GitHub Projects</h1>
-      <p class="lead mb-0">Explore my software creations, tools, and open-source learning journey.</p>
-    </div>
-  </section>
+  <main>
+    <section class="hero-section">
+      <div class="hero-grid"></div>
+      <div class="container hero-content">
+        <p class="eyebrow"><span class="status-dot"></span> Building in public</p>
+        <h1>Small ideas.<br /><span>Useful software.</span></h1>
+        <p class="hero-copy">A living collection of projects, experiments, and lessons from my open-source journey.</p>
+        <div class="hero-actions">
+          <a class="primary-action" href="https://github.com/ReD9541" target="_blank" rel="noopener noreferrer">Explore GitHub <i class="fas fa-arrow-up-right-from-square"></i></a>
+          <a class="text-action" href="#projects">View projects <i class="fas fa-arrow-down"></i></a>
+        </div>
+      </div>
+      <div class="hero-note" aria-hidden="true">RITESH / 2026</div>
+    </section>
 
-  <!-- Project Filter -->
-  <main class="container my-5">
-    <div id="controls" class="mb-4 d-flex justify-content-center">
-      <label for="filter-language" class="visually-hidden">Filter by language</label>
-      <select id="filter-language" class="form-select w-auto shadow-sm">
-        <option value="all">Filter by Language</option>
-      </select>
-    </div>
+    <section class="container intro-section" aria-label="Portfolio overview">
+      <div>
+        <p class="section-kicker">The workbench</p>
+        <h2>Selected work, <em>always evolving.</em></h2>
+      </div>
+      <p class="intro-copy">Browse projects by language, open a repository for the full story, or hover a card to preview its README.</p>
+    </section>
 
-    <!-- Projects Grid -->
-    <section id="projects">
-      <h2 class="text-center fw-semibold mb-4">Featured Projects</h2>
-      <div class="row g-4" id="project-cards"></div>
+    <section class="container projects-section" id="projects">
+      <div class="projects-toolbar">
+        <div>
+          <p class="section-kicker">Open-source archive</p>
+          <h2>Projects <span id="project-count" class="project-count">—</span></h2>
+        </div>
+        <div class="filter-wrap">
+          <label for="filter-language">Filter by language</label>
+          <select id="filter-language">
+            <option value="all">All languages</option>
+          </select>
+        </div>
+      </div>
+      <div class="project-grid" id="project-cards"></div>
     </section>
   </main>
 
@@ -57,7 +72,6 @@
 
   <!-- JS -->
   <script src="scripts/main.js" defer></script>
-  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js" defer></script>
 </body>
 
 </html>
