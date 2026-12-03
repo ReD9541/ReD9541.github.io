@@ -1,16 +1,43 @@
-/* Card Container */
+/* ---------- Header / footer ---------- */
+.site-header {
+  background: linear-gradient(90deg, #f0f2f5, #ffffff);
+}
+
+.site-header .avatar {
+  transition: transform 0.3s ease;
+  object-fit: cover;
+}
+
+.site-header a:hover .avatar,
+.site-header a:focus-visible .avatar {
+  transform: scale(1.1);
+}
+
+.hover-scale {
+  transition: transform 0.2s ease;
+}
+
+.hover-scale:hover,
+.hover-scale:focus-visible {
+  transform: scale(1.1);
+}
+
+/* ---------- Project cards ---------- */
 .project-card {
   perspective: 1000px;
-  cursor: pointer;
-  margin-bottom: 1.5rem;
-  height: 320px;
-  position: relative;
+  height: 340px;
+  border-radius: 12px;
   transition: transform 0.3s ease, box-shadow 0.3s ease;
 }
 
 .project-card:hover {
-  transform: scale(1.02);
+  transform: translateY(-2px);
   box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+}
+
+.project-card:focus-visible {
+  outline: 3px solid #0d6efd;
+  outline-offset: 4px;
 }
 
 .project-card-inner {
@@ -22,25 +49,22 @@
   border-radius: 12px;
 }
 
-.project-card:hover .project-card-inner,
-.project-card:focus .project-card-inner {
+/* Flip is driven by JS (hover on mouse devices, tap on touch, Enter/Space on keyboard) */
+.project-card.is-flipped .project-card-inner {
   transform: rotateY(180deg);
-  outline: none;
 }
 
-/* Card Faces */
 .project-card-front,
 .project-card-back {
   position: absolute;
-  width: 100%;
-  height: 100%;
+  inset: 0;
   backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
   border-radius: 12px;
   padding: 20px;
-  box-sizing: border-box;
-  overflow-y: auto;
+  overflow: hidden;
   background-color: #ffffff;
-  box-shadow: inset 0 0 0 1px #f0f0f0;
+  box-shadow: inset 0 0 0 1px #e9ecef;
 }
 
 .project-card-front {
@@ -50,15 +74,29 @@
   justify-content: space-between;
 }
 
+.project-card-front .project-desc {
+  display: -webkit-box;
+  -webkit-line-clamp: 4;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
 .project-card-back {
   transform: rotateY(180deg);
   background-color: #f8f9fa;
   color: #222;
+  display: flex;
+  flex-direction: column;
 }
 
-/* Readme Styling */
+.project-title {
+  word-break: break-word;
+}
+
+/* README on the back of the card */
 .project-card-back .readme-content {
-  max-height: 220px;
+  flex: 1;
+  min-height: 0;
   overflow-y: auto;
   font-size: 0.9rem;
   line-height: 1.5;
@@ -67,21 +105,15 @@
   scrollbar-color: #ccc #f8f8f8;
 }
 
-/* Webkit Scrollbars */
-.project-card-back .readme-content::-webkit-scrollbar {
-  width: 6px;
-}
+.readme-content img { max-width: 100%; height: auto; }
+.readme-content pre { white-space: pre-wrap; font-size: 0.8rem; }
+.readme-content h1, .readme-content h2, .readme-content h3 { font-size: 1rem; font-weight: 600; }
 
-.project-card-back .readme-content::-webkit-scrollbar-track {
-  background: #f8f8f8;
-}
+.project-card-back .readme-content::-webkit-scrollbar { width: 6px; }
+.project-card-back .readme-content::-webkit-scrollbar-track { background: #f8f8f8; }
+.project-card-back .readme-content::-webkit-scrollbar-thumb { background: #bbb; border-radius: 6px; }
 
-.project-card-back .readme-content::-webkit-scrollbar-thumb {
-  background: #bbb;
-  border-radius: 6px;
-}
-
-/* Language Badge */
+/* Language badge */
 .language-badge {
   display: inline-flex;
   align-items: center;
@@ -89,48 +121,65 @@
   padding: 4px 10px;
   border-radius: 14px;
   font-weight: 600;
-  font-size: 0.85rem;
+  font-size: 0.8rem;
   margin-bottom: 10px;
   white-space: nowrap;
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+  background-color: #6c757d; /* fallback for any other language */
+  color: #fff;
 }
 
-/* Language-specific Colors */
 .language-JavaScript { background-color: #f7df1e; color: #000; }
-.language-Python { background-color: #3572A5; color: #fff; }
-.language-HTML { background-color: #e34c26; color: #fff; }
-.language-CSS { background-color: #264de4; color: #fff; }
 .language-TypeScript { background-color: #3178c6; color: #fff; }
-.language-Java { background-color: #b07219; color: #fff; }
-.language-Ruby { background-color: #701516; color: #fff; }
-.language-CPlusPlus { background-color: #f34b7d; color: #fff; }
+.language-Python     { background-color: #3572a5; color: #fff; }
+.language-HTML       { background-color: #e34c26; color: #fff; }
+.language-CSS        { background-color: #264de4; color: #fff; }
+.language-Java       { background-color: #b07219; color: #fff; }
+.language-Ruby       { background-color: #701516; color: #fff; }
+.language-PHP        { background-color: #4f5d95; color: #fff; }
+.language-CPlusPlus  { background-color: #f34b7d; color: #fff; }
+.language-CSharp     { background-color: #178600; color: #fff; }
 
-/* Fallback */
-.language-badge i { font-size: 1rem; }
-
-/* Button Styling Inside Cards */
-.project-card a.btn {
-  width: fit-content;
-  font-size: 0.85rem;
-  font-weight: 600;
-}
-
-/* Project Stats (Stars/Forks) */
 .project-stats {
   font-size: 0.8rem;
   color: #666;
   display: flex;
+  flex-wrap: wrap;
   gap: 12px;
-  margin-top: auto;
 }
 
-/* Responsive Readme Shrink */
+/* Entrance animation (class was referenced but never defined) */
+.fade-in { animation: fade-in 0.4s ease both; }
+
+@keyframes fade-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: none; }
+}
+
+/* ---------- Blog ---------- */
+.blog-card { transition: transform 0.2s ease, box-shadow 0.2s ease; }
+.blog-card:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12) !important; }
+.blog-card .card-img-top { aspect-ratio: 16 / 9; object-fit: cover; }
+
+.blog-post { max-width: 760px; }
+.post-body { font-size: 1.05rem; line-height: 1.75; }
+.post-body img { max-width: 100%; height: auto; border-radius: 8px; margin: 1rem 0; }
+.post-body figure figcaption { font-size: 0.9rem; color: #6c757d; text-align: center; }
+.post-body blockquote { border-left: 4px solid #dee2e6; padding-left: 1rem; color: #555; }
+.post-body pre { background: #f8f9fa; padding: 1rem; border-radius: 6px; overflow-x: auto; }
+.post-body table { width: 100%; margin-bottom: 1rem; border-collapse: collapse; }
+.post-body th, .post-body td { border: 1px solid #dee2e6; padding: 0.4rem 0.6rem; }
+
+/* ---------- Small screens ---------- */
+/* The old `height: auto` here collapsed the absolutely-positioned card faces to 0px on phones */
 @media (max-width: 767px) {
-  .project-card {
-    height: auto;
-    min-height: 320px;
-  }
-  .project-card-back .readme-content {
-    max-height: 160px;
+  .project-card { height: 320px; }
+}
+
+/* ---------- Respect reduced-motion preferences ---------- */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
   }
 }
