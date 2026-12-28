@@ -1,84 +1,59 @@
-/* Blog: lists posts from blog/posts.json and renders a single post from Markdown.
-   Depends on escapeHTML() and renderMarkdown() from main.js (load main.js first). */
+// Lists the posts in blog/posts.json, or shows one of them (blog.html?post=<slug>)
+const blog = document.getElementById('blog-root');
 
-const POSTS_INDEX = 'blog/posts.json';
+const el = (tag, props = {}, ...children) => {
+  const node = Object.assign(document.createElement(tag), props);
+  node.append(...children);
+  return node;
+};
+const day = (iso) => el('p', { className: 'meta' }, el('time', { dateTime: iso },
+  new Date(`${iso}T00:00:00`).toLocaleDateString('en-AU', { day: 'numeric', month: 'long', year: 'numeric' })));
+const linkTo = (post, text = post.title) => el('a', { href: `/blog.html?post=${encodeURIComponent(post.slug)}` }, text);
 
-function formatDate(iso) {
-  const d = new Date(`${iso}T00:00:00`);
-  return isNaN(d) ? escapeHTML(iso) : d.toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' });
+async function get(url) {
+  const res = await fetch(url, { cache: 'no-cache' });
+  if (!res.ok) throw new Error(`Could not load ${url} (${res.status})`);
+  return res;
 }
 
-async function getPosts() {
-  const res = await fetch(POSTS_INDEX, { cache: 'no-cache' });
-  if (!res.ok) throw new Error(`Could not load ${POSTS_INDEX} (${res.status})`);
-  const posts = await res.json();
-  return posts.filter((p) => !p.draft).sort((a, b) => b.date.localeCompare(a.date));
-}
-
-function renderList(root, posts) {
-  document.title = 'Blog | Ritesh Dhungel';
+function showList(posts) {
+  blog.replaceChildren(el('h1', {}, 'Blog'));
   if (!posts.length) {
-    root.innerHTML = '<p class="text-center text-muted">No posts yet.</p>';
+    blog.append(el('p', { className: 'lead' }, 'Nothing here yet.'));
     return;
   }
-  root.innerHTML = `
-    <h1 class="h2 fw-semibold text-center mb-4">Blog</h1>
-    <div class="row g-4">
-      ${posts.map((p) => `
-        <div class="col-md-6">
-          <article class="card h-100 shadow-sm blog-card">
-            ${p.cover ? `<img src="${escapeHTML(p.cover)}" class="card-img-top" alt="${escapeHTML(p.coverAlt || '')}" loading="lazy">` : ''}
-            <div class="card-body d-flex flex-column">
-              <p class="text-muted small mb-1"><time datetime="${escapeHTML(p.date)}">${formatDate(p.date)}</time></p>
-              <h2 class="h5 card-title">
-                <a class="stretched-link text-decoration-none" href="blog.html?post=${encodeURIComponent(p.slug)}">${escapeHTML(p.title)}</a>
-              </h2>
-              <p class="card-text">${escapeHTML(p.summary || '')}</p>
-              ${(p.tags || []).length ? `<div class="mt-auto">${p.tags.map((t) => `<span class="badge text-bg-light border me-1">${escapeHTML(t)}</span>`).join('')}</div>` : ''}
-            </div>
-          </article>
-        </div>`).join('')}
-    </div>`;
+  blog.append(el('ul', { className: 'posts' }, ...posts.map((p) => el('li', {},
+    ...(p.cover ? [el('img', { src: `/${p.cover}`, alt: p.coverAlt || '', loading: 'lazy' })] : []),
+    el('h2', {}, linkTo(p)), day(p.date), el('p', {}, p.summary || '')))));
 }
 
-async function renderPost(root, posts, slug) {
-  const index = posts.findIndex((p) => p.slug === slug);
-  if (index === -1) {
-    root.innerHTML = '<p class="text-center">Post not found. <a href="blog.html">Back to all posts</a></p>';
+async function showPost(posts, slug) {
+  const i = posts.findIndex((p) => p.slug === slug);
+  if (i < 0) {
+    blog.replaceChildren(el('h1', {}, 'That post doesn’t exist'), el('p', {}, el('a', { href: '/blog.html' }, 'See all posts')));
     return;
   }
-  const post = posts[index];
-  const res = await fetch(`blog/posts/${encodeURIComponent(post.slug)}.md`, { cache: 'no-cache' });
-  if (!res.ok) throw new Error(`Could not load the post (${res.status})`);
-  const body = renderMarkdown(await res.text());
-  document.title = `${post.title} | Ritesh Dhungel`;
+  const post = posts[i];
+  const text = await (await get(`/blog/posts/${encodeURIComponent(slug)}.md`)).text();
+  const body = el('div', { className: 'post' });
+  body.innerHTML = DOMPurify.sanitize(marked.parse(text));
+  document.title = `${post.title}: Ritesh (ReD)`;
 
-  const newer = posts[index - 1];
-  const older = posts[index + 1];
-  root.innerHTML = `
-    <article class="blog-post mx-auto">
-      <p class="mb-3"><a href="blog.html">&larr; All posts</a></p>
-      <header class="mb-4">
-        <h1 class="fw-bold">${escapeHTML(post.title)}</h1>
-        <p class="text-muted"><time datetime="${escapeHTML(post.date)}">${formatDate(post.date)}</time></p>
-      </header>
-      <div class="post-body">${body}</div>
-      <nav class="d-flex justify-content-between border-top pt-3 mt-5" aria-label="More posts">
-        <span>${older ? `<a href="blog.html?post=${encodeURIComponent(older.slug)}">&larr; ${escapeHTML(older.title)}</a>` : ''}</span>
-        <span>${newer ? `<a href="blog.html?post=${encodeURIComponent(newer.slug)}">${escapeHTML(newer.title)} &rarr;</a>` : ''}</span>
-      </nav>
-    </article>`;
+  const more = el('nav', { className: 'more', ariaLabel: 'More posts' }, el('a', { href: '/blog.html' }, 'All posts'));
+  if (posts[i + 1]) more.append(linkTo(posts[i + 1], `Older: ${posts[i + 1].title}`));
+  if (posts[i - 1]) more.append(linkTo(posts[i - 1], `Newer: ${posts[i - 1].title}`));
+  blog.replaceChildren(el('h1', {}, post.title), day(post.date), body, more);
 }
 
-document.addEventListener('DOMContentLoaded', async () => {
-  const root = document.getElementById('blog-root');
+(async () => {
   try {
-    const posts = await getPosts();
+    const posts = (await (await get('/blog/posts.json')).json())
+      .filter((p) => !p.draft).sort((a, b) => b.date.localeCompare(a.date));
     const slug = new URLSearchParams(location.search).get('post');
-    if (slug) await renderPost(root, posts, slug);
-    else renderList(root, posts);
+    if (slug) await showPost(posts, slug);
+    else showList(posts);
   } catch (e) {
     console.error(e);
-    root.innerHTML = `<p class="text-center text-danger">${escapeHTML(e.message)}</p>`;
+    blog.replaceChildren(el('h1', {}, 'Blog'), el('p', {}, 'The posts didn’t load. Reload the page to try again.'));
   }
-});
+})();
