@@ -2,7 +2,7 @@
 
 The page at <https://red9541.github.io/>: a list of my public code, and a small blog. My main site is <https://riteshd.site/>.
 
-It's plain HTML, CSS and JavaScript, with nothing to build. The projects are written in `index.html`. When the page loads, it asks GitHub for the dates and adds any newer repositories under "Also on my GitHub".
+It's plain HTML, CSS and JavaScript, with nothing to build. The projects are written in `index.html`, and each has its own page in a folder named after its repository, such as `JellyTV/`. Pictures are in `img/`. When the page loads, it asks GitHub for the dates and adds any newer repositories under "Also on my GitHub".
 
 ## Write a post
 

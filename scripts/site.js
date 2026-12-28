@@ -7,6 +7,10 @@ function showTheme(name) {
   root.dataset.theme = name;
   document.querySelector('meta[name=theme-color]').content = pageColour[name];
   picks.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.pick === name)));
+  document.querySelectorAll('[data-shot]').forEach((i) => {
+    const src = `/img/${i.dataset.shot}-${name}.webp`;
+    if (i.getAttribute('src') !== src) i.src = src;
+  });
 }
 
 picks.forEach((b) => b.addEventListener('click', () => {
